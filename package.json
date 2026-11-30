@@ -1,0 +1,15 @@
+{
+  "name": "api-trabalho-owasp",
+  "version": "1.0.0",
+  "description": "API de loja com vulnerabilidades intencionais para demonstrar o OWASP Top 10",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  }
+}

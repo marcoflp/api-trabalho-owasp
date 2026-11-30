@@ -1,0 +1,92 @@
+# API Loja OWASP — laboratório de vulnerabilidades
+
+API de loja (Node + Express + Postgres) com vulnerabilidades **intencionais**, para demonstrar ao vivo o
+**OWASP Top 10:2025** e o **OWASP API Security Top 10:2023**. Ela parte da API do Trabalho I (`ws-atividade-apiRestComProblemas`): arquitetura RCS, JWT e bcrypt.
+
+> ⚠️ Só para laboratório. Tudo fica exposto apenas em `127.0.0.1`. Nunca publique esta API.
+
+| Parte | Responsável |
+|---|---|
+| API base, Docker, OpenAPI e varredura com OWASP ZAP | Marco |
+| Demo `sql-injection`: SQL Injection na busca de produtos | Colega A |
+| Demo `bola`: BOLA nos pedidos | Colega B |
+| Demo `auth-fraca`: autenticação fraca no login | Colega B |
+
+## Como subir
+
+```bash
+docker compose up --build              # modo seguro (padrão)
+SECURITY_MODE=vulneravel docker compose up --build
+```
+
+A API sobe em http://localhost:3000, e a spec OpenAPI fica em http://localhost:3000/openapi.json.
+O banco não é exposto no host. Para abrir um terminal SQL: `docker compose exec db psql -U postgres loja`.
+O banco roda em memória (tmpfs): `docker compose restart db` volta tudo ao seed de [db/init.sql](db/init.sql).
+
+## Credenciais de teste
+
+| Usuário | Email | Senha | Role | Pedidos |
+|---|---|---|---|---|
+| Alice | `alice@loja.test` | `alice123` | user | 1 e 3 |
+| Admin | `admin@loja.test` | `admin123` | admin | 2 e 4 |
+
+## Endpoints
+
+| Método | Rota | Acesso | Versão segura |
+|---|---|---|---|
+| `POST` | `/auth/login` | público | máx. 5 tentativas por email a cada 1 min (depois responde `429`) |
+| `GET` | `/produtos?nome=` | público | query parametrizada (`$1`) |
+| `GET` | `/pedidos` | logado | só os pedidos do dono do token |
+| `GET` | `/pedidos/{id}` | logado | `403` se o pedido for de outro usuário |
+| `GET` | `/admin/usuarios` | admin | `403` para quem não é admin |
+
+O token vai no header `Authorization: Bearer <token>`. As requisições prontas estão em [requests.http](requests.http) (extensão REST Client).
+
+## Modo seguro × vulnerável
+
+A variável `SECURITY_MODE` (`seguro` ou `vulneravel`, lida em [config.js](config.js)) escolhe a implementação.
+Todo ponto vulnerável segue o mesmo padrão: **duas funções lado a lado e uma linha que escolhe**.
+
+```js
+async function buscarPorNomeSeguro(nome) { /* pronta */ }
+async function buscarPorNomeVulneravel(nome) { /* TODO da colega */ }
+
+module.exports = {
+  buscarPorNome: VULNERAVEL ? buscarPorNomeVulneravel : buscarPorNomeSeguro,
+};
+```
+
+Enquanto o TODO não for implementado, a função vulnerável chama a segura, então o modo vulnerável já sobe sem erro.
+Depois de editar o código, rode `docker compose up --build` de novo e confira que o modo seguro continua
+protegido com `./scripts/teste-seguro.sh`.
+
+### Onde fica cada molde
+
+| Demo | Slot no código | `requests.http` | Documentação |
+|---|---|---|---|
+| `sql-injection` (Colega A) | [dao/produtoDAO.js](dao/produtoDAO.js) → `buscarPorNomeVulneravel` | seção "DEMO: SQL Injection" | [docs/demos/sql-injection.md](docs/demos/sql-injection.md) |
+| `bola` (Colega B) | [services/pedidoService.js](services/pedidoService.js) → `buscarPorIdVulneravel` | seção "DEMO: BOLA" | [docs/demos/bola.md](docs/demos/bola.md) |
+| `auth-fraca` (Colega B) | [services/usuarioService.js](services/usuarioService.js) → `loginVulneravel` | seção "DEMO: Autenticação fraca" | [docs/demos/auth-fraca.md](docs/demos/auth-fraca.md) |
+
+Além disso, a API base já alterna duas configurações que o ZAP detecta sozinho:
+
+| | Seguro | Vulnerável |
+|---|---|---|
+| Headers ([app.js](app.js)) | `X-Content-Type-Options`, `X-Frame-Options`, CSP, `Cross-Origin-Resource-Policy`, `Cache-Control: no-store`, sem `X-Powered-By` | padrões do Express (**A02:2025** Security Misconfiguration) |
+| Erros ([middlewares/errorHandler.js](middlewares/errorHandler.js)) | mensagem genérica no `500` | mensagem interna + stack trace (**A10:2025** Mishandling of Exceptional Conditions) |
+
+## Varredura com OWASP ZAP
+
+```bash
+./scripts/zap-scan.sh seguro
+./scripts/zap-scan.sh vulneravel
+```
+
+O script ([scripts/zap-scan.sh](scripts/zap-scan.sh)):
+
+1. sobe a API no modo pedido;
+2. faz login como admin e pega o JWT;
+3. roda `zaproxy/zap-stable` com `zap-api-scan.py` na rede do compose, contra `http://api:3000/openapi.json`, com `ZAP_AUTH_HEADER_VALUE="Bearer <token>"` (o ZAP lê essa variável e injeta o header em todas as requisições, com o mesmo efeito de uma regra de Replacer, então o scan alcança as rotas protegidas);
+4. salva `reports/zap-<modo>.html` (e `.json`).
+
+Abra o HTML no navegador para comparar os dois modos. Para ver o tráfego do ataque ao vivo: `docker compose logs -f api`.

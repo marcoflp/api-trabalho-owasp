@@ -1,0 +1,127 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Loja OWASP",
+    "version": "1.0.0",
+    "description": "API com vulnerabilidades intencionais (SECURITY_MODE=vulneravel) para demonstrar o OWASP Top 10:2025 e o OWASP API Security Top 10:2023. Uso só em laboratório local."
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "Login: devolve um JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Login" },
+              "example": { "email": "alice@loja.test", "senha": "alice123" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Token e dados do usuário" },
+          "400": { "description": "Email ou senha ausentes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "401": { "description": "Credenciais inválidas", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "429": { "description": "Mais de 5 tentativas por minuto para o mesmo email", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+        }
+      }
+    },
+    "/produtos": {
+      "get": {
+        "summary": "Busca produtos por nome (demo de SQL Injection)",
+        "security": [],
+        "parameters": [
+          { "name": "nome", "in": "query", "required": false, "schema": { "type": "string" }, "example": "caneca" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produtos encontrados",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Produto" } } } }
+          }
+        }
+      }
+    },
+    "/pedidos": {
+      "get": {
+        "summary": "Pedidos do usuário logado",
+        "responses": {
+          "200": {
+            "description": "Pedidos do usuário",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pedido" } } } }
+          },
+          "401": { "description": "Sem token ou token inválido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+        }
+      }
+    },
+    "/pedidos/{id}": {
+      "get": {
+        "summary": "Um pedido do usuário logado (demo de BOLA)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "responses": {
+          "200": { "description": "Pedido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pedido" } } } },
+          "400": { "description": "Id inválido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "401": { "description": "Sem token ou token inválido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "403": { "description": "O pedido é de outro usuário", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "404": { "description": "Pedido não encontrado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+        }
+      }
+    },
+    "/admin/usuarios": {
+      "get": {
+        "summary": "Lista todos os usuários (só admin)",
+        "responses": {
+          "200": {
+            "description": "Usuários",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Usuario" } } } }
+          },
+          "401": { "description": "Sem token ou token inválido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "403": { "description": "Usuário não é admin", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "schemas": {
+      "Login": {
+        "type": "object",
+        "required": ["email", "senha"],
+        "properties": { "email": { "type": "string" }, "senha": { "type": "string" } }
+      },
+      "Produto": {
+        "type": "object",
+        "properties": { "id": { "type": "integer" }, "nome": { "type": "string" }, "preco": { "type": "number" } }
+      },
+      "Pedido": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "usuario_id": { "type": "integer" },
+          "produto": { "type": "string" },
+          "quantidade": { "type": "integer" },
+          "total": { "type": "number" },
+          "endereco_entrega": { "type": "string" }
+        }
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "nome": { "type": "string" },
+          "email": { "type": "string" },
+          "role": { "type": "string", "enum": ["user", "admin"] }
+        }
+      },
+      "Erro": {
+        "type": "object",
+        "properties": { "sucesso": { "type": "boolean" }, "mensagem": { "type": "string" } }
+      }
+    }
+  }
+}

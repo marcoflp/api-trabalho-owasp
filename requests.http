@@ -1,0 +1,66 @@
+# Requisições das demos (extensão REST Client do VS Code: "Send Request" acima de cada bloco)
+# Rode os dois logins primeiro: os tokens ficam em {{tokenAlice}} e {{tokenAdmin}}.
+
+@api = http://localhost:3000
+@tokenAlice = {{loginAlice.response.body.$.token}}
+@tokenAdmin = {{loginAdmin.response.body.$.token}}
+
+# =====================================================================
+# API BASE
+# =====================================================================
+
+### Login — usuária comum (Alice)
+# @name loginAlice
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "alice@loja.test", "senha": "alice123" }
+
+### Login — admin
+# @name loginAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@loja.test", "senha": "admin123" }
+
+### Pedidos da Alice (só os dela: 1 e 3)
+GET {{api}}/pedidos
+Authorization: Bearer {{tokenAlice}}
+
+### Admin lista os usuários -> 200
+GET {{api}}/admin/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### Alice tenta a área de admin -> 403
+GET {{api}}/admin/usuarios
+Authorization: Bearer {{tokenAlice}}
+
+# =====================================================================
+# DEMO: SQL Injection na busca de produtos — Colega A
+# =====================================================================
+
+### TODO(Colega A): busca normal
+GET {{api}}/produtos
+
+### TODO(Colega A): payload de SQL Injection
+GET {{api}}/produtos
+
+# =====================================================================
+# DEMO: BOLA nos pedidos — Colega B
+# =====================================================================
+
+### TODO(Colega B): Alice acessa o próprio pedido
+GET {{api}}/pedidos
+
+### TODO(Colega B): Alice acessa o pedido de outro usuário
+GET {{api}}/pedidos
+
+# =====================================================================
+# DEMO: Autenticação fraca no login — Colega B
+# =====================================================================
+
+### TODO(Colega B): tentativa de login com senha errada
+POST {{api}}/auth/login
+
+### TODO(Colega B): força bruta (repetir até o bloqueio / até acertar)
+POST {{api}}/auth/login
