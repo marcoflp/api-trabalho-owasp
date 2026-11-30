@@ -49,18 +49,30 @@ GET {{api}}/produtos?nome=%27%20OR%201%3D1%20--%20
 # DEMO: BOLA nos pedidos — Colega B
 # =====================================================================
 
-### TODO(Colega B): Alice acessa o próprio pedido
-GET {{api}}/pedidos
+### Alice acessa o próprio pedido -> 200
+GET {{api}}/pedidos/1
+Authorization: Bearer {{tokenAlice}}
 
-### TODO(Colega B): Alice acessa o pedido de outro usuário
-GET {{api}}/pedidos
+### Alice acessa o pedido do Bob -> vulneravel: 200 | seguro: 404
+GET {{api}}/pedidos/5
+Authorization: Bearer {{tokenAlice}}
 
 # =====================================================================
 # DEMO: Autenticação fraca no login — Colega B
 # =====================================================================
 
-### TODO(Colega B): tentativa de login com senha errada
+### Senha errada (repita: seguro -> 429 a partir da 6ª)
 POST {{api}}/auth/login
+Content-Type: application/json
 
-### TODO(Colega B): força bruta (repetir até o bloqueio / até acertar)
+{ "email": "bob@loja.test", "senha": "qwerty" }
+
+### Senha fraca do Bob -> vulneravel: 200
 POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "bob@loja.test", "senha": "123456" }
+
+### Token forjado (role admin, segredo123) -> vulneravel: 200 | seguro: 401
+GET {{api}}/admin/usuarios
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY3MjI1NjAwfQ.MumlUg75A41F1jRY7qsf0HmZA08mSBuTzC2aZzriO7w

@@ -20,6 +20,8 @@ SECURITY_MODE=vulneravel docker compose up --build
 ```
 
 A API sobe em http://localhost:3000, e a spec OpenAPI fica em http://localhost:3000/openapi.json.
+No modo seguro a API exige `JWT_SECRET` com 32+ caracteres. O default do compose é previsível (está no repositório); para um segredo real: `JWT_SECRET=$(openssl rand -hex 32) docker compose up --build`.
+
 O banco não é exposto no host. Para abrir um terminal SQL: `docker compose exec db psql -U postgres loja`.
 O banco roda em memória (tmpfs): `docker compose restart db` volta tudo ao seed de [db/init.sql](db/init.sql).
 
@@ -29,6 +31,7 @@ O banco roda em memória (tmpfs): `docker compose restart db` volta tudo ao seed
 |---|---|---|---|---|
 | Alice | `alice@loja.test` | `alice123` | user | 1 e 3 |
 | Admin | `admin@loja.test` | `admin123` | admin | 2 e 4 |
+| Bob | `bob@loja.test` | `123456` (fraca de propósito) | user | 5 e 6 |
 
 ## Endpoints
 
@@ -37,7 +40,7 @@ O banco roda em memória (tmpfs): `docker compose restart db` volta tudo ao seed
 | `POST` | `/auth/login` | público | máx. 5 tentativas por email a cada 1 min (depois responde `429`) |
 | `GET` | `/produtos?nome=` | público | query parametrizada (`$1`) |
 | `GET` | `/pedidos` | logado | só os pedidos do dono do token |
-| `GET` | `/pedidos/{id}` | logado | `403` se o pedido for de outro usuário |
+| `GET` | `/pedidos/{id}` | logado | `404` se o pedido for de outro usuário |
 | `GET` | `/admin/usuarios` | admin | `403` para quem não é admin |
 
 O token vai no header `Authorization: Bearer <token>`. As requisições prontas estão em [requests.http](requests.http) (extensão REST Client).
@@ -66,7 +69,7 @@ protegido com `./scripts/teste-seguro.sh`.
 |---|---|---|---|
 | `sql-injection` (Colega A) | [dao/produtoDAO.js](dao/produtoDAO.js) → `buscarPorNomeVulneravel` | seção "DEMO: SQL Injection" | [docs/demos/sql-injection.md](docs/demos/sql-injection.md) |
 | `bola` (Colega B) | [services/pedidoService.js](services/pedidoService.js) → `buscarPorIdVulneravel` | seção "DEMO: BOLA" | [docs/demos/bola.md](docs/demos/bola.md) |
-| `auth-fraca` (Colega B) | [services/usuarioService.js](services/usuarioService.js) → `loginVulneravel` | seção "DEMO: Autenticação fraca" | [docs/demos/auth-fraca.md](docs/demos/auth-fraca.md) |
+| `auth-fraca` (Colega B) | [services/usuarioService.js](services/usuarioService.js) e [middlewares/authMiddleware.js](middlewares/authMiddleware.js) → funções `...Vulneravel` | seção "DEMO: Autenticação fraca" | [docs/demos/auth-fraca.md](docs/demos/auth-fraca.md) |
 
 Além disso, a API base já alterna duas configurações que o ZAP detecta sozinho:
 
@@ -74,6 +77,20 @@ Além disso, a API base já alterna duas configurações que o ZAP detecta sozin
 |---|---|---|
 | Headers ([app.js](app.js)) | `X-Content-Type-Options`, `X-Frame-Options`, CSP, `Cross-Origin-Resource-Policy`, `Cache-Control: no-store`, sem `X-Powered-By` | padrões do Express (**A02:2025** Security Misconfiguration) |
 | Erros ([middlewares/errorHandler.js](middlewares/errorHandler.js)) | mensagem genérica no `500` | mensagem interna + stack trace (**A10:2025** Mishandling of Exceptional Conditions) |
+
+## Demos BOLA e autenticação fraca
+
+Suba a API no modo desejado (`SECURITY_MODE=vulneravel` ou `seguro`) e rode:
+
+| Demo | Comando | vulneravel | seguro |
+|---|---|---|---|
+| BOLA (API1:2023) | `./scripts/demo-bola.sh` | Alice lê o pedido do Bob (200) | 404 |
+| Força bruta (API2:2023) | `./scripts/forca-bruta.sh` | acha a senha `123456` do Bob | 429 a partir da 6ª tentativa |
+| JWT fraco (API2:2023) | `node scripts/jwt-forja.js` | descobre `segredo123` e entra no `/admin` com token forjado | 401 |
+
+Os trechos que mudam entre os modos e as limitações conhecidas estão em [docs/demos/bola.md](docs/demos/bola.md) e [docs/demos/auth-fraca.md](docs/demos/auth-fraca.md).
+
+Versões: Node 22 (imagem Docker), Express 5.3.0, jsonwebtoken 9.0.3.
 
 ## Varredura com OWASP ZAP
 

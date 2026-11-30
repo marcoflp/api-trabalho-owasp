@@ -18,4 +18,9 @@ async function buscarPorId(id) {
   return rows[0];
 }
 
-module.exports = { listarPorUsuario, buscarPorId };
+async function buscarPorIdDoUsuario(id, usuarioId) {
+  const { rows } = await db.query(`${SELECT_PEDIDO} WHERE p.id = $1 AND p.usuario_id = $2`, [id, usuarioId]);
+  return rows[0];
+}
+
+module.exports = { listarPorUsuario, buscarPorId, buscarPorIdDoUsuario };

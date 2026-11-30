@@ -28,7 +28,8 @@ CREATE TABLE pedidos (
 -- Usuários de teste (senhas só de laboratório)
 INSERT INTO usuarios (nome, email, senha, role) VALUES
   ('Alice', 'alice@loja.test', crypt('alice123', gen_salt('bf', 10)), 'user'),  -- id 1
-  ('Admin', 'admin@loja.test', crypt('admin123', gen_salt('bf', 10)), 'admin'); -- id 2
+  ('Admin', 'admin@loja.test', crypt('admin123', gen_salt('bf', 10)), 'admin'), -- id 2
+  ('Bob',   'bob@loja.test',   crypt('123456',   gen_salt('bf', 10)), 'user');  -- id 3 (senha fraca: demo auth-fraca)
 
 INSERT INTO produtos (nome, preco) VALUES
   ('Caneca OWASP',          39.90),
@@ -38,12 +39,14 @@ INSERT INTO produtos (nome, preco) VALUES
   ('Caneca Cafe Seguro',    44.90),
   ('Mouse Pad Burp',        59.90);
 
--- Ids intercalados de propósito: pedidos ímpares são da Alice, pares do Admin
+-- Ids intercalados de propósito: pedidos ímpares são da Alice, pares do Admin; 5 e 6 do Bob
 INSERT INTO pedidos (usuario_id, produto_id, quantidade, endereco_entrega) VALUES
   (1, 1, 2, 'Rua das Flores, 100 - Passo Fundo/RS'), -- 1 Alice
   (2, 4, 1, 'Av. Brasil, 2000 - Passo Fundo/RS'),    -- 2 Admin
   (1, 3, 5, 'Rua das Flores, 100 - Passo Fundo/RS'), -- 3 Alice
-  (2, 2, 3, 'Av. Brasil, 2000 - Passo Fundo/RS');    -- 4 Admin
+  (2, 2, 3, 'Av. Brasil, 2000 - Passo Fundo/RS'),    -- 4 Admin
+  (3, 6, 1, 'Rua Independência, 55 - Passo Fundo/RS'), -- 5 Bob
+  (3, 5, 2, 'Rua Independência, 55 - Passo Fundo/RS'); -- 6 Bob
 
 -- Menor privilégio: a API só lê. O usuário dela não é superusuário nem pode alterar dados.
 CREATE ROLE api LOGIN PASSWORD 'api';

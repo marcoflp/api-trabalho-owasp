@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const usuarioDAO = require("../dao/usuarioDAO");
 const { VULNERAVEL } = require("../config");
 const { erroHttp } = require("../middlewares/errorHandler");
+const { SEGREDO_FRACO } = require("../middlewares/authMiddleware");
 
 const MAX_TENTATIVAS = 5;
 const JANELA_MS = 60 * 1000; // 1 minuto (curto de propósito, para caber na demo)
@@ -28,13 +29,27 @@ async function verificarCredenciais(email, senha) {
     return null;
   }
 
-  // Payload mínimo: o JWT só é assinado, não criptografado
-  const token = jwt.sign({ id: usuario.id, role: usuario.role }, process.env.JWT_SECRET, {
+  return { token: emitirToken(usuario), usuario: semSenha(usuario) };
+}
+
+// =============================================
+// SEGURO - API2:2023: segredo forte do ambiente e expiração (JWT_EXPIRES_IN)
+// =============================================
+function emitirTokenSeguro(usuario) {
+  return jwt.sign({ id: usuario.id, role: usuario.role }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN,
   });
-
-  return { token, usuario: semSenha(usuario) };
 }
+
+// =============================================
+// VULNERÁVEL - API2:2023 Broken Authentication
+// Segredo fraco fixo e sem expiresIn: o token nunca expira.
+// =============================================
+function emitirTokenVulneravel(usuario) {
+  return jwt.sign({ id: usuario.id, role: usuario.role }, SEGREDO_FRACO);
+}
+
+const emitirToken = VULNERAVEL ? emitirTokenVulneravel : emitirTokenSeguro;
 
 // Conta a tentativa ANTES de checar a senha (síncrono): requisições em paralelo
 // não conseguem passar todas antes de o contador subir.
@@ -52,7 +67,7 @@ function excedeuLimite(email) {
 }
 
 // =============================================
-// SEGURO — limite de tentativas de login
+// SEGURO - limite de tentativas de login
 // No máximo 5 tentativas por email a cada 1 minuto. Passou disso: 429 até a janela acabar,
 // mesmo com a senha certa. Força bruta fica inviável.
 // =============================================
@@ -72,13 +87,10 @@ async function loginSeguro(email, senha) {
 
 // =============================================
 // VULNERÁVEL — API2:2023 Broken Authentication / A07:2025 Authentication Failures
-// Demo: auth-fraca (Colega B)
-// TODO(Colega B): implementar um login SEM limite de tentativas, que chama
-// verificarCredenciais() direto, para demonstrar força bruta na senha.
-// Enquanto não for implementado, usa a versão segura.
+// Login sem limite de tentativas: permite força bruta.
 // =============================================
 async function loginVulneravel(email, senha) {
-  return loginSeguro(email, senha);
+  return verificarCredenciais(email, senha);
 }
 
 function listarTodos() {

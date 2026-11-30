@@ -10,17 +10,14 @@ function listarDoUsuario(usuarioLogado) {
 }
 
 // =============================================
-// SEGURO — verificação de autorização por objeto
-// Além de estar logado, o usuário precisa ser o DONO do pedido.
+// SEGURO - API1:2023: filtra pelo dono do token.
+// Pedido alheio responde 404 (não revela que ele existe).
 // =============================================
 async function buscarPorIdSeguro(id, usuarioLogado) {
-  const pedido = await pedidoDAO.buscarPorId(id);
+  const pedido = await pedidoDAO.buscarPorIdDoUsuario(id, usuarioLogado.id);
 
   if (!pedido) {
     throw erroHttp(404, "Pedido não encontrado");
-  }
-  if (pedido.usuario_id !== usuarioLogado.id) {
-    throw erroHttp(403, "Este pedido pertence a outro usuário");
   }
 
   return pedido;
@@ -28,13 +25,16 @@ async function buscarPorIdSeguro(id, usuarioLogado) {
 
 // =============================================
 // VULNERÁVEL — API1:2023 Broken Object Level Authorization (BOLA)
-// Demo: bola (Colega B)
-// TODO(Colega B): devolver o pedido buscado pelo id SEM comparar o dono com o
-// usuário logado, para demonstrar acesso ao pedido de outra pessoa.
-// Enquanto não for implementado, usa a versão segura.
+// Busca só pelo id, sem conferir o dono: qualquer usuário lê qualquer pedido.
 // =============================================
-async function buscarPorIdVulneravel(id, usuarioLogado) {
-  return buscarPorIdSeguro(id, usuarioLogado);
+async function buscarPorIdVulneravel(id) {
+  const pedido = await pedidoDAO.buscarPorId(id);
+
+  if (!pedido) {
+    throw erroHttp(404, "Pedido não encontrado");
+  }
+
+  return pedido;
 }
 
 module.exports = {

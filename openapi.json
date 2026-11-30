@@ -24,7 +24,7 @@
           "200": { "description": "Token e dados do usuário" },
           "400": { "description": "Email ou senha ausentes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
           "401": { "description": "Credenciais inválidas", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
-          "429": { "description": "Mais de 5 tentativas por minuto para o mesmo email", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+          "429": { "description": "Mais de 5 tentativas por minuto para o mesmo email (só no modo seguro)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
         }
       }
     },
@@ -65,8 +65,7 @@
           "200": { "description": "Pedido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pedido" } } } },
           "400": { "description": "Id inválido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
           "401": { "description": "Sem token ou token inválido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
-          "403": { "description": "O pedido é de outro usuário", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
-          "404": { "description": "Pedido não encontrado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+          "404": { "description": "Pedido não encontrado ou de outro usuário (no modo seguro, pedido alheio também responde 404 para não revelar que existe)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
         }
       }
     },

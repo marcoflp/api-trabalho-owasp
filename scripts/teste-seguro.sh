@@ -19,7 +19,7 @@ confere "SQLi não retorna produtos"      200 "$API/produtos?nome=%27%20OR%20%27
 confere "NUL na busca é 400, não 500"    400 "$API/produtos?nome=%00"
 confere "pedidos sem token"              401 "$API/pedidos"
 confere "Alice vê o próprio pedido"      200 "$API/pedidos/1" -H "Authorization: Bearer $ALICE"
-confere "BOLA: Alice no pedido do admin" 403 "$API/pedidos/2" -H "Authorization: Bearer $ALICE"
+confere "BOLA: Alice no pedido do admin" 404 "$API/pedidos/2" -H "Authorization: Bearer $ALICE"
 confere "Alice na área de admin"         403 "$API/admin/usuarios" -H "Authorization: Bearer $ALICE"
 confere "admin na área de admin"         200 "$API/admin/usuarios" -H "Authorization: Bearer $ADMIN"
 
