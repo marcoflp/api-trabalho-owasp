@@ -39,11 +39,11 @@ Authorization: Bearer {{tokenAlice}}
 # DEMO: SQL Injection na busca de produtos — Colega A
 # =====================================================================
 
-### TODO(Colega A): busca normal
-GET {{api}}/produtos
+### Busca normal (retorna produtos cujo nome contém "caneca")
+GET {{api}}/produtos?nome=caneca
 
-### TODO(Colega A): payload de SQL Injection
-GET {{api}}/produtos
+### SQL Injection: seguro retorna []; vulnerável retorna todos os produtos
+GET {{api}}/produtos?nome=%27%20OR%201%3D1%20--%20
 
 # =====================================================================
 # DEMO: BOLA nos pedidos — Colega B
