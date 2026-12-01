@@ -23,6 +23,8 @@ docker compose up -d --build --wait
 
 # demos no modo vulnerável
 SECURITY_MODE=vulneravel docker compose up -d --build --wait
+curl -s "localhost:3000/produtos?nome=%27%20OR%201%3D1%20--%20"   # SQLi: devolve os 6 produtos
+curl -s "localhost:3000/produtos?nome=%27"                          # A10: erro 500 com stack
 ./scripts/demo-bola.sh
 ./scripts/forca-bruta.sh
 node scripts/jwt-forja.js
@@ -94,8 +96,8 @@ A variável `SECURITY_MODE` (`seguro` ou `vulneravel`, lida em [config.js](confi
 Todo ponto vulnerável segue o mesmo padrão: **duas funções lado a lado e uma linha que escolhe**.
 
 ```js
-async function buscarPorNomeSeguro(nome) 
-async function buscarPorNomeVulneravel(nome)
+async function buscarPorNomeSeguro(nome) { /* ... */ }
+async function buscarPorNomeVulneravel(nome) { /* ... */ }
 
 module.exports = {
   buscarPorNome: VULNERAVEL ? buscarPorNomeVulneravel : buscarPorNomeSeguro,
