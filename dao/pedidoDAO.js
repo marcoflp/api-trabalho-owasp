@@ -1,4 +1,4 @@
-// dao/pedidoDAO.js — Acesso a dados de Pedidos
+// Acesso a dados de Pedidos
 
 const db = require("../db");
 

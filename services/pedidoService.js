@@ -1,4 +1,4 @@
-// services/pedidoService.js — Regras de negócio de Pedidos
+// Regras de negócio de Pedidos
 
 const pedidoDAO = require("../dao/pedidoDAO");
 const { VULNERAVEL } = require("../config");
@@ -10,8 +10,7 @@ function listarDoUsuario(usuarioLogado) {
 }
 
 // =============================================
-// SEGURO - API1:2023: filtra pelo dono do token.
-// Pedido alheio responde 404 (não revela que ele existe).
+// SEGURO (API1:2023): filtra pelo dono do token. Pedido de outro usuário dá 404.
 // =============================================
 async function buscarPorIdSeguro(id, usuarioLogado) {
   const pedido = await pedidoDAO.buscarPorIdDoUsuario(id, usuarioLogado.id);
@@ -24,8 +23,7 @@ async function buscarPorIdSeguro(id, usuarioLogado) {
 }
 
 // =============================================
-// VULNERÁVEL — API1:2023 Broken Object Level Authorization (BOLA)
-// Busca só pelo id, sem conferir o dono: qualquer usuário lê qualquer pedido.
+// VULNERÁVEL (API1:2023 BOLA): busca só pelo id, sem conferir o dono.
 // =============================================
 async function buscarPorIdVulneravel(id) {
   const pedido = await pedidoDAO.buscarPorId(id);

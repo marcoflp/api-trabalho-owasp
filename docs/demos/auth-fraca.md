@@ -39,7 +39,7 @@ node scripts/jwt-forja.js
 | Script | vulneravel | seguro |
 |---|---|---|
 | `forca-bruta.sh` | acerta `123456` na 7ª tentativa | `429` a partir da 6ª |
-| `jwt-forja.js` | descobre `segredo123`, `/admin/usuarios` → **200** | token forjado → `401` |
+| `jwt-forja.js` | descobre `segredo123` e acessa `/admin/usuarios` (200) | token forjado recusado (401) |
 
 ## Limitações conhecidas
 

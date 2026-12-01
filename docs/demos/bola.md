@@ -1,6 +1,6 @@
 # Demo: BOLA nos pedidos
 
-> **Responsável:** Marjory · **Categoria:** API1:2023 Broken Object Level Authorization · **Slot no código:** `services/pedidoService.js → buscarPorIdVulneravel`
+> **Responsável:** Marjory · **Categoria:** API1:2023 Broken Object Level Authorization · **Slot no código:** `buscarPorIdVulneravel` em `services/pedidoService.js`
 
 ## Explicação
 
@@ -10,14 +10,14 @@ Trocando o id na URL, a Alice lê o pedido do Bob.
 ## Código vulnerável
 
 ```js
-// services/pedidoService.js - busca só pelo id
+// services/pedidoService.js: busca só pelo id
 const pedido = await pedidoDAO.buscarPorId(id); // WHERE p.id = $1
 ```
 
 ## Código corrigido
 
 ```js
-// services/pedidoService.js - filtra também pelo dono do token
+// services/pedidoService.js: filtra também pelo dono do token
 const pedido = await pedidoDAO.buscarPorIdDoUsuario(id, usuarioLogado.id); // WHERE p.id = $1 AND p.usuario_id = $2
 ```
 

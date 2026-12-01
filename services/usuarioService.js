@@ -1,4 +1,4 @@
-// services/usuarioService.js — Login (bcrypt + JWT) e listagem de usuários
+// Login (bcrypt + JWT) e listagem de usuários
 
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -12,7 +12,7 @@ const JANELA_MS = 60 * 1000; // 1 minuto (curto de propósito, para caber na dem
 
 // Tentativas de login por email. Em memória: zera no restart e não é compartilhado
 // entre instâncias (em produção: Redis ou uma tabela no banco).
-const tentativasPorEmail = new Map(); // email -> { quantidade, desde }
+const tentativasPorEmail = new Map(); // email: { quantidade, desde }
 
 // Devolve uma cópia sem o hash da senha
 function semSenha(usuario) {
@@ -33,7 +33,7 @@ async function verificarCredenciais(email, senha) {
 }
 
 // =============================================
-// SEGURO - API2:2023: segredo forte do ambiente e expiração (JWT_EXPIRES_IN)
+// SEGURO (API2:2023): segredo do ambiente e token com expiração
 // =============================================
 function emitirTokenSeguro(usuario) {
   return jwt.sign({ id: usuario.id, role: usuario.role }, process.env.JWT_SECRET, {
@@ -42,8 +42,7 @@ function emitirTokenSeguro(usuario) {
 }
 
 // =============================================
-// VULNERÁVEL - API2:2023 Broken Authentication
-// Segredo fraco fixo e sem expiresIn: o token nunca expira.
+// VULNERÁVEL (API2:2023): segredo fraco fixo e token sem expiração
 // =============================================
 function emitirTokenVulneravel(usuario) {
   return jwt.sign({ id: usuario.id, role: usuario.role }, SEGREDO_FRACO);
@@ -86,8 +85,7 @@ async function loginSeguro(email, senha) {
 }
 
 // =============================================
-// VULNERÁVEL — API2:2023 Broken Authentication / A07:2025 Authentication Failures
-// Login sem limite de tentativas: permite força bruta.
+// VULNERÁVEL (API2:2023 / A07:2025): login sem limite de tentativas
 // =============================================
 async function loginVulneravel(email, senha) {
   return verificarCredenciais(email, senha);

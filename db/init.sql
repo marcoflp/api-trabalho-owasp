@@ -1,4 +1,4 @@
--- db/init.sql — Schema e seed. Roda só quando o banco nasce (o compose usa tmpfs,
+-- Schema e seed. Roda só quando o banco nasce (o compose usa tmpfs,
 -- então todo `docker compose restart db` volta a este estado).
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto; -- crypt()/gen_salt('bf') = hash bcrypt

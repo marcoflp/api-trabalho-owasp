@@ -9,14 +9,14 @@
 # API BASE
 # =====================================================================
 
-### Login - usuária comum (Alice)
+### Login da Alice (usuária comum)
 # @name loginAlice
 POST {{api}}/auth/login
 Content-Type: application/json
 
 { "email": "alice@loja.test", "senha": "alice123" }
 
-### Login - admin
+### Login do admin
 # @name loginAdmin
 POST {{api}}/auth/login
 Content-Type: application/json
@@ -27,13 +27,14 @@ Content-Type: application/json
 GET {{api}}/pedidos
 Authorization: Bearer {{tokenAlice}}
 
-### Admin lista os usuários -> 200
+### Admin lista os usuários (200)
 GET {{api}}/admin/usuarios
 Authorization: Bearer {{tokenAdmin}}
 
-### Alice tenta a área de admin -> 403
+### Alice tenta a área de admin (403)
 GET {{api}}/admin/usuarios
 Authorization: Bearer {{tokenAlice}}
+
 
 
 # DEMO: SQL Injection na busca de produtos - Paula
@@ -45,31 +46,32 @@ GET {{api}}/produtos?nome=caneca
 GET {{api}}/produtos?nome=%27%20OR%201%3D1%20--%20
 
 
+
 # DEMO: BOLA nos pedidos - Marjory
 
-### Alice acessa o próprio pedido -> 200
+### Alice acessa o próprio pedido (200)
 GET {{api}}/pedidos/1
 Authorization: Bearer {{tokenAlice}}
 
-### Alice acessa o pedido do Bob -> vulneravel: 200 | seguro: 404
+### Alice acessa o pedido do Bob (vulnerável 200, seguro 404)
 GET {{api}}/pedidos/5
 Authorization: Bearer {{tokenAlice}}
 
 
-# DEMO: Autenticação fraca no login - Marjory
+# DEMO: Autenticação fraca no login Marjory
 
-### Senha errada (repita: seguro -> 429 a partir da 6ª)
+### Senha errada (no modo seguro, a 6ª tentativa dá 429)
 POST {{api}}/auth/login
 Content-Type: application/json
 
 { "email": "bob@loja.test", "senha": "qwerty" }
 
-### Senha fraca do Bob -> vulneravel: 200
+### Senha fraca do Bob (vulnerável 200)
 POST {{api}}/auth/login
 Content-Type: application/json
 
 { "email": "bob@loja.test", "senha": "123456" }
 
-### Token forjado (role admin, segredo123) -> vulneravel: 200 | seguro: 401
+### Token forjado com role admin (vulnerável 200, seguro 401)
 GET {{api}}/admin/usuarios
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY3MjI1NjAwfQ.MumlUg75A41F1jRY7qsf0HmZA08mSBuTzC2aZzriO7w

@@ -1,4 +1,4 @@
-// middlewares/authMiddleware.js — Autenticação (JWT) e autorização por papel
+// Autenticação (JWT) e autorização por papel
 
 const jwt = require("jsonwebtoken");
 const { VULNERAVEL } = require("../config");
@@ -10,15 +10,14 @@ if (!VULNERAVEL && (process.env.JWT_SECRET ?? "").length < 32) {
 }
 
 // =============================================
-// SEGURO - API2:2023: segredo do ambiente e algoritmo fixo (rejeita "alg": "none")
+// SEGURO (API2:2023): segredo do ambiente e algoritmo fixo
 // =============================================
 function verificarTokenSeguro(token) {
   return jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
 }
 
 // =============================================
-// VULNERÁVEL - API2:2023 Broken Authentication
-// Segredo fraco fixo: quem o descobrir assina tokens com qualquer role.
+// VULNERÁVEL (API2:2023): segredo fraco fixo no código
 // =============================================
 function verificarTokenVulneravel(token) {
   return jwt.verify(token, SEGREDO_FRACO);
