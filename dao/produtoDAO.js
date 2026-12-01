@@ -23,7 +23,12 @@ async function buscarPorNomeSeguro(nome) {
 // Enquanto não for implementado, usa a versão segura.
 // =============================================
 async function buscarPorNomeVulneravel(nome) {
-  return buscarPorNomeSeguro(nome);
+  // Intencionalmente inseguro: entrada do cliente é interpretada como parte do SQL.
+  // Use apenas no laboratório local, com a role `api` de leitura.
+  const { rows } = await db.query(
+    `SELECT id, nome, preco FROM produtos WHERE nome ILIKE '%${nome}%' ORDER BY id`
+  );
+  return rows;
 }
 
 module.exports = {
