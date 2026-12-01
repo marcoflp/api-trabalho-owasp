@@ -12,18 +12,61 @@ API de loja (Node + Express + Postgres) com vulnerabilidades **intencionais**, p
 | Demo `bola`: BOLA nos pedidos | Colega B |
 | Demo `auth-fraca`: autenticação fraca no login | Colega B |
 
+## Roteiro da apresentação
+
+Todos os comandos rodam na raiz do projeto. O `--wait` espera a API ficar *healthy* antes de liberar o terminal.
+
+```bash
+# subir (modo seguro) e conferir as proteções
+docker compose up -d --build --wait
+./scripts/teste-seguro.sh
+
+# demos no modo vulnerável
+SECURITY_MODE=vulneravel docker compose up -d --build --wait
+./scripts/demo-bola.sh
+./scripts/forca-bruta.sh
+node scripts/jwt-forja.js
+docker compose up -d --build --wait          # volta ao seguro
+
+# ZAP (o script sobe a API no modo pedido e a deixa nesse modo)
+./scripts/zap-scan.sh seguro
+./scripts/zap-scan.sh vulneravel
+xdg-open reports/zap-seguro.html
+
+# acompanhar / resetar / derrubar
+docker compose logs -f api
+docker compose restart api                   # zera o limite de login
+docker compose restart db                    # volta o banco ao seed
+docker compose down
+```
+
+> Depois do `zap-scan.sh seguro`, o login da Alice fica bloqueado (429) por até 1 minuto, porque o ZAP ataca o
+> login com o exemplo dela da spec. Espere ou rode `docker compose restart api`.
+
 ## Como subir
 
 ```bash
-docker compose up --build              # modo seguro (padrão)
-SECURITY_MODE=vulneravel docker compose up --build
+docker compose up -d --build                           # modo seguro (padrão)
+SECURITY_MODE=vulneravel docker compose up -d --build  # modo vulnerável
+docker compose logs -f api                             # acompanha as requisições
 ```
 
 A API sobe em http://localhost:3000, e a spec OpenAPI fica em http://localhost:3000/openapi.json.
-No modo seguro a API exige `JWT_SECRET` com 32+ caracteres. O default do compose é previsível (está no repositório); para um segredo real: `JWT_SECRET=$(openssl rand -hex 32) docker compose up --build`.
+Schema e seed ([db/init.sql](db/init.sql)) rodam sozinhos quando o banco sobe.
+No modo seguro a API exige `JWT_SECRET` com 32+ caracteres. O default do compose é previsível (está no repositório); para um segredo real: `JWT_SECRET=$(openssl rand -hex 32) docker compose up -d --build`.
+Para fixar modo e segredo sem digitar: `cp .env.example .env` e edite (variável na linha de comando tem prioridade sobre o `.env`).
 
 O banco não é exposto no host. Para abrir um terminal SQL: `docker compose exec db psql -U postgres loja`.
-O banco roda em memória (tmpfs): `docker compose restart db` volta tudo ao seed de [db/init.sql](db/init.sql).
+
+## Derrubar e resetar
+
+```bash
+docker compose down           # derruba API e banco (o banco é tmpfs: a próxima subida volta ao seed)
+docker compose restart db     # volta o banco ao seed sem derrubar a API
+docker compose restart api    # zera o limite de tentativas de login (fica em memória)
+```
+
+Trocar o modo com `up -d` recria só o container da API; o banco continua como estava.
 
 ## Credenciais de teste
 
@@ -52,15 +95,14 @@ Todo ponto vulnerável segue o mesmo padrão: **duas funções lado a lado e uma
 
 ```js
 async function buscarPorNomeSeguro(nome) { /* pronta */ }
-async function buscarPorNomeVulneravel(nome) { /* TODO da colega */ }
+async function buscarPorNomeVulneravel(nome) { /* implementada pela colega */ }
 
 module.exports = {
   buscarPorNome: VULNERAVEL ? buscarPorNomeVulneravel : buscarPorNomeSeguro,
 };
 ```
 
-Enquanto o TODO não for implementado, a função vulnerável chama a segura, então o modo vulnerável já sobe sem erro.
-Depois de editar o código, rode `docker compose up --build` de novo e confira que o modo seguro continua
+Depois de editar o código, rode `docker compose up -d --build` de novo e confira que o modo seguro continua
 protegido com `./scripts/teste-seguro.sh`.
 
 ### Onde fica cada molde

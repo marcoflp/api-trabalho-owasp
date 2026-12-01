@@ -18,9 +18,7 @@ async function buscarPorNomeSeguro(nome) {
 // =============================================
 // VULNERÁVEL — A05:2025 Injection (SQL Injection)
 // Demo: sql-injection (Colega A)
-// TODO(Colega A): montar a query concatenando `nome` direto na string SQL,
-// sem parâmetro ($1), para demonstrar SQL Injection na busca.
-// Enquanto não for implementado, usa a versão segura.
+// `nome` é concatenado direto na string SQL, sem parâmetro ($1).
 // =============================================
 async function buscarPorNomeVulneravel(nome) {
   // Intencionalmente inseguro: entrada do cliente é interpretada como parte do SQL.
