@@ -9,14 +9,14 @@
 # API BASE
 # =====================================================================
 
-### Login — usuária comum (Alice)
+### Login - usuária comum (Alice)
 # @name loginAlice
 POST {{api}}/auth/login
 Content-Type: application/json
 
 { "email": "alice@loja.test", "senha": "alice123" }
 
-### Login — admin
+### Login - admin
 # @name loginAdmin
 POST {{api}}/auth/login
 Content-Type: application/json
@@ -56,7 +56,7 @@ GET {{api}}/pedidos/5
 Authorization: Bearer {{tokenAlice}}
 
 
-# DEMO: Autenticação fraca no login Marjory
+# DEMO: Autenticação fraca no login - Marjory
 
 ### Senha errada (repita: seguro -> 429 a partir da 6ª)
 POST {{api}}/auth/login
