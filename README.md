@@ -8,9 +8,9 @@ API de loja (Node + Express + Postgres) com vulnerabilidades **intencionais**, p
 | Parte | Responsável |
 |---|---|
 | API base, Docker, OpenAPI e varredura com OWASP ZAP | Marco |
-| Demo `sql-injection`: SQL Injection na busca de produtos | Colega A |
-| Demo `bola`: BOLA nos pedidos | Colega B |
-| Demo `auth-fraca`: autenticação fraca no login | Colega B |
+| Demo `sql-injection`: SQL Injection na busca de produtos | Paula |
+| Demo `bola`: BOLA nos pedidos | Marjory |
+| Demo `auth-fraca`: autenticação fraca no login | Marjory |
 
 ## Roteiro da apresentação
 
@@ -94,8 +94,8 @@ A variável `SECURITY_MODE` (`seguro` ou `vulneravel`, lida em [config.js](confi
 Todo ponto vulnerável segue o mesmo padrão: **duas funções lado a lado e uma linha que escolhe**.
 
 ```js
-async function buscarPorNomeSeguro(nome) { /* pronta */ }
-async function buscarPorNomeVulneravel(nome) { /* implementada pela colega */ }
+async function buscarPorNomeSeguro(nome) 
+async function buscarPorNomeVulneravel(nome)
 
 module.exports = {
   buscarPorNome: VULNERAVEL ? buscarPorNomeVulneravel : buscarPorNomeSeguro,
@@ -109,9 +109,9 @@ protegido com `./scripts/teste-seguro.sh`.
 
 | Demo | Slot no código | `requests.http` | Documentação |
 |---|---|---|---|
-| `sql-injection` (Colega A) | [dao/produtoDAO.js](dao/produtoDAO.js) → `buscarPorNomeVulneravel` | seção "DEMO: SQL Injection" | [docs/demos/sql-injection.md](docs/demos/sql-injection.md) |
-| `bola` (Colega B) | [services/pedidoService.js](services/pedidoService.js) → `buscarPorIdVulneravel` | seção "DEMO: BOLA" | [docs/demos/bola.md](docs/demos/bola.md) |
-| `auth-fraca` (Colega B) | [services/usuarioService.js](services/usuarioService.js) e [middlewares/authMiddleware.js](middlewares/authMiddleware.js) → funções `...Vulneravel` | seção "DEMO: Autenticação fraca" | [docs/demos/auth-fraca.md](docs/demos/auth-fraca.md) |
+| `sql-injection` (Paula) | [dao/produtoDAO.js](dao/produtoDAO.js) → `buscarPorNomeVulneravel` | seção "DEMO: SQL Injection" | [docs/demos/sql-injection.md](docs/demos/sql-injection.md) |
+| `bola` (Marjory) | [services/pedidoService.js](services/pedidoService.js) → `buscarPorIdVulneravel` | seção "DEMO: BOLA" | [docs/demos/bola.md](docs/demos/bola.md) |
+| `auth-fraca` (Marjory) | [services/usuarioService.js](services/usuarioService.js) e [middlewares/authMiddleware.js](middlewares/authMiddleware.js) → funções `...Vulneravel` | seção "DEMO: Autenticação fraca" | [docs/demos/auth-fraca.md](docs/demos/auth-fraca.md) |
 
 Além disso, a API base já alterna duas configurações que o ZAP detecta sozinho:
 

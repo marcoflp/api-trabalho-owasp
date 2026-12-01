@@ -1,6 +1,6 @@
 # Demo: BOLA nos pedidos
 
-> **Responsável:** Colega B · **Categoria:** API1:2023 Broken Object Level Authorization · **Slot no código:** `services/pedidoService.js → buscarPorIdVulneravel`
+> **Responsável:** Marjory · **Categoria:** API1:2023 Broken Object Level Authorization · **Slot no código:** `services/pedidoService.js → buscarPorIdVulneravel`
 
 ## Explicação
 

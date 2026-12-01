@@ -35,9 +35,8 @@ Authorization: Bearer {{tokenAdmin}}
 GET {{api}}/admin/usuarios
 Authorization: Bearer {{tokenAlice}}
 
-# =====================================================================
-# DEMO: SQL Injection na busca de produtos — Colega A
-# =====================================================================
+
+# DEMO: SQL Injection na busca de produtos - Paula
 
 ### Busca normal (retorna produtos cujo nome contém "caneca")
 GET {{api}}/produtos?nome=caneca
@@ -45,9 +44,8 @@ GET {{api}}/produtos?nome=caneca
 ### SQL Injection: seguro retorna []; vulnerável retorna todos os produtos
 GET {{api}}/produtos?nome=%27%20OR%201%3D1%20--%20
 
-# =====================================================================
-# DEMO: BOLA nos pedidos — Colega B
-# =====================================================================
+
+# DEMO: BOLA nos pedidos - Marjory
 
 ### Alice acessa o próprio pedido -> 200
 GET {{api}}/pedidos/1
@@ -57,9 +55,8 @@ Authorization: Bearer {{tokenAlice}}
 GET {{api}}/pedidos/5
 Authorization: Bearer {{tokenAlice}}
 
-# =====================================================================
-# DEMO: Autenticação fraca no login — Colega B
-# =====================================================================
+
+# DEMO: Autenticação fraca no login Marjory
 
 ### Senha errada (repita: seguro -> 429 a partir da 6ª)
 POST {{api}}/auth/login

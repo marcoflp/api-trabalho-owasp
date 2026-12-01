@@ -17,7 +17,7 @@ async function buscarPorNomeSeguro(nome) {
 
 // =============================================
 // VULNERÁVEL — A05:2025 Injection (SQL Injection)
-// Demo: sql-injection (Colega A)
+// Demo: sql-injection (Paula)
 // `nome` é concatenado direto na string SQL, sem parâmetro ($1).
 // =============================================
 async function buscarPorNomeVulneravel(nome) {

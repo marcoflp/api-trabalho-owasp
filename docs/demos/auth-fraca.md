@@ -1,6 +1,6 @@
 # Demo: Autenticação fraca no login
 
-> **Responsável:** Colega B · **Categoria:** API2:2023 Broken Authentication · A07:2025 Authentication Failures · **Slot no código:** `services/usuarioService.js` e `middlewares/authMiddleware.js`
+> **Responsável:** Marjory · **Categoria:** API2:2023 Broken Authentication · A07:2025 Authentication Failures · **Slot no código:** `services/usuarioService.js` e `middlewares/authMiddleware.js`
 
 ## Explicação
 
