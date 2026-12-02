@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Confere as proteções do modo SEGURO. Uso: ./scripts/teste-seguro.sh (com a API no ar em modo seguro)
 set -uo pipefail
-API="http://localhost:3000"
+API="${API:-http://localhost:3000}"
 FALHAS=0
 
 confere() { # confere <descrição> <status esperado> <curl args...>

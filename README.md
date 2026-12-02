@@ -17,29 +17,30 @@ API de loja (Node + Express + Postgres) com vulnerabilidades **intencionais**, p
 Todos os comandos rodam na raiz do projeto. O `--wait` espera a API ficar *healthy* antes de liberar o terminal.
 
 ```bash
-# subir (modo seguro) e conferir as proteções
-docker compose up -d --build --wait
-./scripts/teste-seguro.sh
+# sobe os dois lado a lado: vulnerável em :3000, seguro em :3001
+./scripts/lab-demo.sh up
 
-# demos no modo vulnerável
-SECURITY_MODE=vulneravel docker compose up -d --build --wait
-curl -s "localhost:3000/produtos?nome=%27%20OR%201%3D1%20--%20"   # SQLi: devolve os 6 produtos
-curl -s "localhost:3000/produtos?nome=%27"                          # A10: erro 500 com stack
-./scripts/demo-bola.sh
-./scripts/forca-bruta.sh
-node scripts/jwt-forja.js
-docker compose up -d --build --wait          # volta ao seguro
+# mostra o código do ataque (scripts/ataca.js) e roda um de cada vez.
+# o mesmo ataque no vulnerável (padrão :3000) e depois no seguro (:3001):
+node scripts/ataca.js sqli        # vulnerável: vaza os 6 produtos
+node scripts/ataca.js sqli 3001   # seguro: nada
+# idem para os outros: bola | bruta | jwt
+node scripts/ataca.js bola ;  node scripts/ataca.js bola 3001
+node scripts/ataca.js bruta ; node scripts/ataca.js bruta 3001
+node scripts/ataca.js jwt ;   node scripts/ataca.js jwt 3001
 
-# ZAP (o script sobe a API no modo pedido e a deixa nesse modo)
+# confere todas as proteções do modo seguro de uma vez
+API=http://localhost:3001 ./scripts/teste-seguro.sh
+
+# ZAP (derrube o lab antes: zap-scan usa a porta 3000)
+./scripts/lab-demo.sh down
 ./scripts/zap-scan.sh seguro
 ./scripts/zap-scan.sh vulneravel
 xdg-open reports/zap-seguro.html
 
-# acompanhar / resetar / derrubar
-docker compose logs -f api
-docker compose restart api                   # zera o limite de login
-docker compose restart db                    # volta o banco ao seed
-docker compose down
+# acompanhar / derrubar
+docker compose -p owasp-vuln logs -f api     # trocar owasp-vuln por owasp-seg p/ o seguro
+./scripts/lab-demo.sh down
 ```
 
 > Depois do `zap-scan.sh seguro`, o login da Alice fica bloqueado (429) por até 1 minuto, porque o ZAP ataca o
@@ -122,15 +123,18 @@ Além disso, a API base já alterna duas configurações que o ZAP detecta sozin
 | Headers ([app.js](app.js)) | `X-Content-Type-Options`, `X-Frame-Options`, CSP, `Cross-Origin-Resource-Policy`, `Cache-Control: no-store`, sem `X-Powered-By` | padrões do Express (**A02:2025** Security Misconfiguration) |
 | Erros ([middlewares/errorHandler.js](middlewares/errorHandler.js)) | mensagem genérica no `500` | mensagem interna + stack trace (**A10:2025** Mishandling of Exceptional Conditions) |
 
-## Demos BOLA e autenticação fraca
+## Demos de ataque
 
-Suba a API no modo desejado (`SECURITY_MODE=vulneravel` ou `seguro`) e rode:
+Com os dois no ar (`./scripts/lab-demo.sh up`), cada ataque está em [scripts/ataca.js](scripts/ataca.js) como uma função curta. Rode `node scripts/ataca.js <ataque>` no vulnerável (porta 3000, padrão) e `... <ataque> 3001` no seguro:
 
-| Demo | Comando | vulneravel | seguro |
+| Ataque | Comando | vulnerável (:3000) | seguro (:3001) |
 |---|---|---|---|
-| BOLA (API1:2023) | `./scripts/demo-bola.sh` | Alice lê o pedido do Bob (200) | 404 |
-| Força bruta (API2:2023) | `./scripts/forca-bruta.sh` | acha a senha `123456` do Bob | 429 a partir da 6ª tentativa |
-| JWT fraco (API2:2023) | `node scripts/jwt-forja.js` | descobre `segredo123` e entra no `/admin` com token forjado | 401 |
+| SQL Injection (A03) | `node scripts/ataca.js sqli` | `' OR 1=1 --` devolve os 6 produtos | lista vazia |
+| BOLA (API1:2023) | `node scripts/ataca.js bola` | Alice lê o pedido do Bob (200) | 404 |
+| Força bruta (API2:2023) | `node scripts/ataca.js bruta` | acha a senha `123456` do Bob | 429 a partir da 6ª tentativa |
+| JWT fraco (API2:2023) | `node scripts/ataca.js jwt` | descobre `segredo123` e entra no `/admin` com token forjado | 401 |
+
+Os dois são containers separados (`owasp-vuln` e `owasp-seg`), com estado próprio: atacar um não afeta o outro, então não precisa reiniciar nada entre as demos.
 
 Os trechos que mudam entre os modos e as limitações conhecidas estão em [docs/demos/bola.md](docs/demos/bola.md) e [docs/demos/auth-fraca.md](docs/demos/auth-fraca.md).
 

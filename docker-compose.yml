@@ -20,7 +20,7 @@ services:
   api:
     build: .
     ports:
-      - "127.0.0.1:3000:3000" # só localhost
+      - "127.0.0.1:${API_PORT:-3000}:3000" # só localhost
     environment:
       SECURITY_MODE: ${SECURITY_MODE:-seguro}
       DATABASE_URL: postgres://api:api@db:5432/loja
